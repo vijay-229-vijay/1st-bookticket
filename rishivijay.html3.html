@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1000 Seat Movie Booking</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: white;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  margin-bottom: 20px;
+}
+
+.screen {
+  background: #ccc;
+  color: black;
+  padding: 10px;
+  margin: 20px auto;
+  width: 60%;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 5px;
+}
+
+.row-label {
+  width: 20px;
+  margin-right: 5px;
+  font-weight: bold;
+}
+
+.seat {
+  width: 18px;
+  height: 18px;
+  margin: 2px;
+  border-radius: 3px;
+  cursor: pointer;
+  background: #444;
+  font-size: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seat.available:hover {
+  background: #3b82f6;
+}
+
+.seat.selected {
+  background: #22c55e;
+}
+
+.seat.booked {
+  background: #ef4444;
+  cursor: not-allowed;
+}
+
+.controls {
+  margin-top: 20px;
+}
+
+button {
+  padding: 8px 15px;
+  margin: 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.book-btn {
+  background: #22c55e;
+  color: white;
+}
+
+.clear-btn {
+  background: #f59e0b;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎬 1000 Seat Movie Booking</h1>
+<div class="screen">SCREEN</div>
+
+<div id="seatContainer"></div>
+
+<div class="controls">
+  <p>Selected Seats: <span id="selectedSeats">None</span></p>
+  <button class="book-btn" onclick="confirmBooking()">Confirm Booking</button>
+  <button class="clear-btn" onclick="clearSelection()">Clear Selection</button>
+</div>
+
+<script>
+const seatContainer = document.getElementById("seatContainer");
+const selectedSeatsText = document.getElementById("selectedSeats");
+
+let selectedSeats = [];
+
+// Rows A-Z (26 rows)
+const rows = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const seatsPerRow = 40; // 26 × 40 = 1040 (~1000 seats)
+
+// Generate seats
+rows.forEach(rowLetter => {
+  const rowDiv = document.createElement("div");
+  rowDiv.classList.add("row");
+
+  const rowLabel = document.createElement("div");
+  rowLabel.classList.add("row-label");
+  rowLabel.innerText = rowLetter;
+  rowDiv.appendChild(rowLabel);
+
+  for (let i = 1; i <= seatsPerRow; i++) {
+    const seat = document.createElement("div");
+    seat.classList.add("seat", "available");
+    seat.dataset.id = rowLetter + i;
+    seat.addEventListener("click", () => toggleSeat(seat));
+    rowDiv.appendChild(seat);
+  }
+
+  seatContainer.appendChild(rowDiv);
+});
+
+// Toggle seat selection
+function toggleSeat(seat) {
+  if (seat.classList.contains("booked")) return;
+
+  const seatId = seat.dataset.id;
+
+  if (seat.classList.contains("selected")) {
+    seat.classList.remove("selected");
+    selectedSeats = selectedSeats.filter(id => id !== seatId);
+  } else {
+    seat.classList.add("selected");
+    selectedSeats.push(seatId);
+  }
+
+  updateSelection();
+}
+
+// Update selected seat display
+function updateSelection() {
+  selectedSeatsText.innerText = selectedSeats.length > 0 
+    ? selectedSeats.join(", ") 
+    : "None";
+}
+
+// Confirm booking
+function confirmBooking() {
+  if (selectedSeats.length === 0) {
+    alert("Please select seats first.");
+    return;
+  }
+
+  selectedSeats.forEach(id => {
+    const seat = document.querySelector(`[data-id='${id}']`);
+    seat.classList.remove("selected");
+    seat.classList.add("booked");
+  });
+
+  alert("🎉 Booking Confirmed!");
+
+  selectedSeats = [];
+  updateSelection();
+}
+
+// Clear selection
+function clearSelection() {
+  selectedSeats.forEach(id => {
+    const seat = document.querySelector(`[data-id='${id}']`);
+    seat.classList.remove("selected");
+  });
+
+  selectedSeats = [];
+  updateSelection();
+}
+</script>
+
+</body>
+</html>

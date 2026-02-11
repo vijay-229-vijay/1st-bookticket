@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Private Box Booking</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+.box-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 20px;
+  max-width: 800px;
+  margin: 30px auto;
+}
+
+.box {
+  padding: 30px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.available {
+  background-color: #334155;
+}
+
+.available:hover {
+  background-color: #3b82f6;
+}
+
+.selected {
+  background-color: #f59e0b;
+}
+
+.booked {
+  background-color: #ef4444;
+  cursor: not-allowed;
+}
+
+.controls {
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.lock-btn {
+  background-color: #3b82f6;
+  color: white;
+}
+
+.pay-btn {
+  background-color: #22c55e;
+  color: white;
+}
+
+button:disabled {
+  background-color: gray;
+  cursor: not-allowed;
+}
+
+#timer {
+  margin-top: 10px;
+  color: #facc15;
+  font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎬 VIP Private Box Booking</h1>
+<p>Select one private box for your group</p>
+
+<div class="box-container" id="boxContainer"></div>
+
+<div class="controls">
+  <p>Selected Box: <span id="selectedBox">None</span></p>
+  <p>Price: ₹<span id="price">0</span></p>
+  <button class="lock-btn" onclick="lockBox()">Lock Box</button>
+  <button class="pay-btn" onclick="confirmBooking()" disabled id="payBtn">Confirm Booking</button>
+  <div id="timer"></div>
+</div>
+
+<script>
+const boxContainer = document.getElementById("boxContainer");
+const selectedBoxText = document.getElementById("selectedBox");
+const priceText = document.getElementById("price");
+const payBtn = document.getElementById("payBtn");
+const timerDisplay = document.getElementById("timer");
+
+const BOX_PRICE = 5000;
+let selectedBox = null;
+let lockedBox = null;
+let countdown;
+let timeLeft = 300; // 5 minutes
+
+// Generate 6 private boxes
+for (let i = 1; i <= 6; i++) {
+  const box = document.createElement("div");
+  box.classList.add("box", "available");
+  box.dataset.id = i;
+  box.innerText = "Box " + i;
+  box.addEventListener("click", () => selectBox(box));
+  boxContainer.appendChild(box);
+}
+
+function selectBox(box) {
+  if (box.classList.contains("booked")) return;
+
+  // Only one box can be selected
+  document.querySelectorAll(".box").forEach(b => {
+    if (!b.classList.contains("booked")) {
+      b.classList.remove("selected");
+      b.classList.add("available");
+    }
+  });
+
+  box.classList.remove("available");
+  box.classList.add("selected");
+  selectedBox = box.dataset.id;
+
+  updateSummary();
+}
+
+function updateSummary() {
+  selectedBoxText.innerText = selectedBox ? "Box " + selectedBox : "None";
+  priceText.innerText = selectedBox ? BOX_PRICE : 0;
+}
+
+function lockBox() {
+  if (!selectedBox) {
+    alert("Please select a box first.");
+    return;
+  }
+
+  lockedBox = selectedBox;
+  payBtn.disabled = false;
+  startTimer();
+
+  alert("Box locked for 5 minutes. Complete payment.");
+}
+
+function startTimer() {
+  timeLeft = 300;
+  updateTimer();
+
+  countdown = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+
+    if (timeLeft <= 0) {
+      clearInterval(countdown);
+      releaseBox();
+    }
+  }, 1000);
+}
+
+function updateTimer() {
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  timerDisplay.innerText = `Time Remaining: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+}
+
+function releaseBox() {
+  alert("Time expired. Box released.");
+
+  const box = document.querySelector(`[data-id='${lockedBox}']`);
+  box.classList.remove("selected");
+  box.classList.add("available");
+
+  selectedBox = null;
+  lockedBox = null;
+  payBtn.disabled = true;
+  timerDisplay.innerText = "";
+  updateSummary();
+}
+
+function confirmBooking() {
+  clearInterval(countdown);
+
+  const box = document.querySelector(`[data-id='${lockedBox}']`);
+  box.classList.remove("selected");
+  box.classList.add("booked");
+
+  alert("🎉 Private Box Booking Confirmed!");
+
+  selectedBox = null;
+  lockedBox = null;
+  payBtn.disabled = true;
+  timerDisplay.innerText = "";
+  updateSummary();
+}
+</script>
+
+</body>
+</html>
